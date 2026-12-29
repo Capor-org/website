@@ -1,7 +1,7 @@
 ---
 name: Arun Malhotra
 honorific: Dr
-group: Technical Advisory Council
+group: Technical Committee
 role: Member
 title: Technical Director
 organisation: Sancode Semi

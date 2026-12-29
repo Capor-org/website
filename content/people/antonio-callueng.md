@@ -1,6 +1,6 @@
 ---
 name: Antonio S. Callueng
-group: Technical Advisory Council
+group: Technical Committee
 role: Member
 title: Chief Executive Officer
 organisation: Cirtek Electronics, Philippines

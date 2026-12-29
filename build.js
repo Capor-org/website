@@ -319,7 +319,7 @@ function newsItemPage(n) {
 
 // ---------- people ----------
 // content/people/*.md: one person each. "status: draft" keeps a profile off the site until it is approved.
-const PEOPLE_GROUPS = ['Technical Advisory Council', 'Leadership', 'Faculty & Fellows', 'Visiting Experts'];
+const PEOPLE_GROUPS = ['Technical Committee', 'Leadership', 'Faculty & Fellows', 'Visiting Experts'];
 function loadPeople() {
   const dir = path.join(ROOT, 'content/people');
   if (!fs.existsSync(dir)) return [];
@@ -353,19 +353,19 @@ function peoplePage(people) {
   <div class="wrap">
     <p class="eyebrow">People</p>
     <h1>The experts behind the Centre</h1>
-    <p class="lede">Engineers and researchers with decades of experience across semiconductor design, packaging, test and manufacturing guide the Centre's research and programmes.</p>
+    <p class="lede">Engineers and industry leaders with decades of experience across semiconductor design, packaging, test and manufacturing guide the Centre's research and programmes.</p>
   </div>
 </section>
 ${groups.map(([g, list], i) => `<section class="section${i % 2 ? ' alt' : ''}">
   <div class="wrap">
-    <div class="section-head"><p class="eyebrow">${esc(g)}</p>${g === 'Technical Advisory Council' ? '<h2>Technical Advisory Council</h2><p class="lede">The Council guides the Centre\'s research roadmap, programmes and lab plans.</p>' : `<h2>${esc(g)}</h2>`}</div>
+    <div class="section-head"><p class="eyebrow">${esc(g)}</p>${g === 'Technical Committee' ? '<h2>Technical Committee</h2><p class="lede">The Committee guides the Centre\'s research roadmap, programmes and lab plans.</p>' : `<h2>${esc(g)}</h2>`}</div>
     <div class="grid three">${list.map(p => personCard(p)).join('\n')}</div>
   </div>
 </section>`).join('\n')}
 <section class="section${groups.length % 2 ? ' alt' : ''}">
   <div class="wrap"><div class="callout"><strong>Work with us.</strong> Experts who would like to advise, teach or collaborate can write to <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</div></div>
 </section>`;
-  return layout({ title: 'People', description: 'The Technical Advisory Council and experts of the Centre for Advanced Chip Packaging & OSAT Research.', body, current: 'people.html' });
+  return layout({ title: 'People', description: 'The Technical Committee and experts of the Centre for Advanced Chip Packaging & OSAT Research.', body, current: 'people.html' });
 }
 function personPage(p) {
   const { html } = markdown(p.body);

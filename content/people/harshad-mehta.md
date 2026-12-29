@@ -1,7 +1,7 @@
 ---
 name: Harshad Mehta
 honorific: Dr
-group: Technical Advisory Council
+group: Technical Committee
 role: Member
 title: Chairman and CEO
 organisation: Silicon Power Corporation and SICAMORE Semi
