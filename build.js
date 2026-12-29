@@ -120,7 +120,7 @@ function markdown(src) {
 // ---------- layout ----------
 const NAV = [
   ['index.html', 'Home'], ['about.html', 'About'], ['facilities.html', 'Lab & Services'],
-  ['programmes.html', 'Programmes'], ['research.html', 'Research'], ['contribute.html', 'Contribute'], ['contact.html', 'Contact'],
+  ['programmes.html', 'Programmes'], ['research.html', 'Research'], ['news.html', 'News'], ['contribute.html', 'Contribute'], ['contact.html', 'Contact'],
 ];
 function layout({ title, description, body, current, depth = 0, extraHead = '' }) {
   const up = '../'.repeat(depth);
@@ -263,6 +263,58 @@ function researchPage(arts) {
 </section>`;
 }
 
+
+// ---------- news ----------
+// content/news/*.md: coverage elsewhere (with url + source) or the Centre's own announcements (no url: gets its own page).
+function loadNews() {
+  const dir = path.join(ROOT, 'content/news');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(f => f.endsWith('.md') && !f.startsWith('_')).map(f => {
+    const [meta, body] = parseFront(fs.readFileSync(path.join(dir, f), 'utf8'));
+    if (meta.status === 'draft') return null;
+    return { ...meta, slug: meta.slug || f.replace(/\.md$/, ''), body };
+  }).filter(Boolean).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (!!a.url - !!b.url));
+}
+function newsHref(n, up = '') { return n.url ? n.url : `${up}news/${n.slug}.html`; }
+function newsCard(n, up = '') {
+  const ext = !!n.url;
+  return `<article class="card news-card">
+  <p class="eyebrow">${esc(n.category || (ext ? 'In the news' : 'Announcement'))} · ${esc(n.dateLabel || fmtDate(n.date))}</p>
+  <h3><a href="${esc(newsHref(n, up))}"${ext ? ' target="_blank" rel="noopener"' : ''}>${esc(n.title)}</a></h3>
+  ${n.summary ? `<p>${esc(n.summary)}</p>` : ''}
+  <p class="source">${ext ? `${esc(n.source)} <span aria-hidden="true">↗</span>` : esc(cfg.shortName)}</p>
+</article>`;
+}
+function newsPage(items) {
+  const body = `
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">News</p>
+    <h1>News and announcements</h1>
+    <p class="lede">Announcements from the Centre and coverage of its work in the press. Links to other sites open in a new tab.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    ${items.length ? `<div class="grid three">${items.map(n => newsCard(n)).join('\n')}</div>` : '<p class="muted">News will appear here soon.</p>'}
+    <div class="callout"><strong>Media enquiries.</strong> Write to <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</div>
+  </div>
+</section>`;
+  return layout({ title: 'News', description: 'News and announcements from the Centre for Advanced Chip Packaging & OSAT Research.', body, current: 'news.html' });
+}
+function newsItemPage(n) {
+  const { html } = markdown(n.body);
+  const body = `
+<section class="article-hero"><div class="wrap narrow">
+  <p class="eyebrow"><a href="../news.html">News</a> · ${esc(n.category || 'Announcement')}</p>
+  <h1>${esc(n.title)}</h1>
+  ${n.summary ? `<p class="lede">${esc(n.summary)}</p>` : ''}
+  <p class="muted">${esc(n.dateLabel || fmtDate(n.date))}</p>
+</div></section>
+<div class="wrap narrow" style="padding:2.5rem 0 4rem"><article class="prose">${html}</article></div>`;
+  return layout({ title: n.title, description: n.summary, body, current: 'news.html', depth: 1 });
+}
+
 // ---------- build ----------
 function build() {
   rmrf(OUT);
@@ -271,12 +323,14 @@ function build() {
   copyDir(path.join(ROOT, 'static'), OUT);
 
   const arts = loadArticles();
+  const news = loadNews();
   const vars = {
     '{{name}}': esc(cfg.name), '{{shortName}}': esc(cfg.shortName), '{{place}}': esc(cfg.place),
     '{{tagline}}': esc(cfg.tagline), '{{email}}': esc(cfg.email), '{{editorEmail}}': esc(cfg.editorEmail),
     '{{address}}': esc(cfg.address),
     '{{latestArticles}}': arts.slice(0, 3).map(a => articleCard(a)).join('\n'),
     '{{articleCount}}': String(arts.length),
+    '{{latestNews}}': news.length ? news.slice(0, 3).map(n => newsCard(n)).join('\n') : '<p class="muted">News will appear here soon.</p>',
     '{{submissionForm}}': submissionForm(),
   };
   const pagesDir = path.join(ROOT, 'content/pages');
@@ -287,15 +341,17 @@ function build() {
   }
   write('research.html', layout({ title: 'Research & Articles', description: 'Research articles on chip packaging, test and reliability.', body: researchPage(arts), current: 'research.html' }));
   for (const a of arts) write(`articles/${a.slug}.html`, articlePage(a, arts));
+  write('news.html', newsPage(news));
+  for (const n of news.filter(n => !n.url)) write(`news/${n.slug}.html`, newsItemPage(n));
 
   // RSS feed and sitemap
   const items = arts.map(a => `<item><title>${esc(a.title)}</title><link>${cfg.baseUrl}/articles/${a.slug}.html</link><guid>${cfg.baseUrl}/articles/${a.slug}.html</guid><pubDate>${new Date(a.date + 'T00:00:00Z').toUTCString()}</pubDate><author>${esc(cfg.editorEmail)} (${esc(a.author)})</author><description>${esc(a.summary)}</description></item>`).join('');
   write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${esc(cfg.shortName)} research articles</title><link>${cfg.baseUrl}</link><description>${esc(cfg.tagline)}</description>${items}</channel></rss>`);
-  const urls = ['', ...NAV.map(n => n[0]).filter(h => h !== 'index.html'), ...arts.map(a => `articles/${a.slug}.html`)];
+  const urls = ['', ...NAV.map(n => n[0]).filter(h => h !== 'index.html'), ...arts.map(a => `articles/${a.slug}.html`), ...news.filter(n => !n.url).map(n => `news/${n.slug}.html`)];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${cfg.baseUrl}/${u}</loc></url>`).join('')}</urlset>`);
   write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${cfg.baseUrl}/sitemap.xml\n`);
   write('404.html', layout({ title: 'Page not found', body: `<section class="page-hero"><div class="wrap"><h1>Page not found</h1><p class="lede">The page you were looking for has moved or does not exist.</p><p><a class="btn" href="/index.html">Go to the home page</a></p></div></section>` }));
-  console.log(`Built ${fs.readdirSync(pagesDir).length + 1} pages and ${arts.length} articles into dist/`);
+  console.log(`Built ${fs.readdirSync(pagesDir).length + 2} pages, ${arts.length} articles and ${news.length} news items into dist/`);
 }
 
 function submissionForm() {

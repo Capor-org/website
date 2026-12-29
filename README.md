@@ -131,6 +131,16 @@ The article appears automatically on the Research page, in the latest-articles s
 
 **If an author sends a Word file**, convert it with Pandoc (pandoc.org): `pandoc article.docx -t gfm -o article.md --extract-media=static/articles/article-name`. Then add the block at the top and tidy the figures.
 
+## News
+
+News items live in `content/news/`, one Markdown file each. Copy `content/news/_template.md` to start.
+
+- **Coverage elsewhere** (a newspaper or website article): fill in `title`, `date`, `source`, `url`, `category` and a one-line `summary` in your own words. The card on the News page and the home page links to the article.
+- **The Centre's own announcement**: leave out `url` and `source`, and write the announcement below the block. It gets its own page under `/news/`.
+- `category` is a short label such as *In the news*, *Announcement*, *Background* or *Ecosystem*. `dateLabel` (optional) shows a month instead of an exact date.
+
+The three newest items appear on the home page under "In the news".
+
 ## 6. Receiving submissions
 
 The Contribute page has a proposal form. It works in two ways:
