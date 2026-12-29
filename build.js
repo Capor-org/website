@@ -119,7 +119,7 @@ function markdown(src) {
 
 // ---------- layout ----------
 const NAV = [
-  ['index.html', 'Home'], ['about.html', 'About'], ['facilities.html', 'Lab & Services'],
+  ['index.html', 'Home'], ['about.html', 'About'], ['facilities.html', 'Planned Lab'],
   ['programmes.html', 'Programmes'], ['research.html', 'Research'], ['news.html', 'News'], ['contact.html', 'Contact'],
 ];
 function layout({ title, description, body, current, depth = 0, extraHead = '' }) {
