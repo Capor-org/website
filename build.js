@@ -321,6 +321,7 @@ function newsItemPage(n) {
 
 // ---------- people ----------
 // content/people/*.md: one person each. "status: draft" keeps a profile off the site until it is approved.
+let vars_people = [];
 const PEOPLE_GROUPS = ['Technical Committee', 'Leadership', 'Faculty & Fellows', 'Visiting Experts'];
 function loadPeople() {
   const dir = path.join(ROOT, 'content/people');
@@ -397,12 +398,14 @@ function build() {
   const arts = loadArticles();
   const news = loadNews();
   const people = loadPeople();
+  vars_people = people;
   const vars = {
     '{{name}}': esc(cfg.name), '{{shortName}}': esc(cfg.shortName), '{{place}}': esc(cfg.place),
     '{{tagline}}': esc(cfg.tagline), '{{email}}': esc(cfg.email), '{{editorEmail}}': esc(cfg.editorEmail),
     '{{address}}': esc(cfg.address),
     '{{latestArticles}}': arts.slice(0, 3).map(a => articleCard(a)).join('\n'),
     '{{articleCount}}': String(arts.length),
+    '{{committee}}': vars_people.filter(p => (p.group || PEOPLE_GROUPS[0]) === 'Technical Committee').slice(0, 4).map(p => personCard(p)).join('\n'),
     '{{latestNews}}': news.length ? news.slice(0, 3).map(n => newsCard(n)).join('\n') : '<p class="muted">News will appear here soon.</p>',
     '{{submissionForm}}': submissionForm(),
   };
