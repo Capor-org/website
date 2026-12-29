@@ -17,6 +17,8 @@ const path = require('path');
 const ROOT = __dirname;
 const OUT = path.join(ROOT, 'dist');
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
+// Changes on every build so browsers fetch the latest styles and script.
+const ASSET_V = require('crypto').createHash('md5').update(fs.readFileSync(path.join(ROOT, 'assets/css/style.css')) + fs.readFileSync(path.join(ROOT, 'assets/js/main.js'))).digest('hex').slice(0, 8);
 
 // ---------- helpers ----------
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -136,7 +138,7 @@ function layout({ title, description, body, current, depth = 0, extraHead = '' }
 <meta property="og:description" content="${esc(description || cfg.tagline)}">
 <meta property="og:type" content="website">
 <link rel="icon" href="${up}assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${up}assets/css/style.css">
+<link rel="stylesheet" href="${up}assets/css/style.css?v=${ASSET_V}">
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.shortName)} research articles" href="${up}feed.xml">
 ${extraHead}
 </head>
@@ -176,7 +178,7 @@ ${body}
   </div>
   <div class="wrap foot-bottom muted">© ${cfg.year} ${esc(cfg.name)}. Articles are published under CC BY 4.0 unless stated otherwise.</div>
 </footer>
-<script src="${up}assets/js/main.js" defer></script>
+<script src="${up}assets/js/main.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
 }
