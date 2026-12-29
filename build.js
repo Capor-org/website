@@ -120,7 +120,7 @@ function markdown(src) {
 // ---------- layout ----------
 const NAV = [
   ['index.html', 'Home'], ['about.html', 'About'], ['facilities.html', 'Planned Lab'],
-  ['programmes.html', 'Programmes'], ['research.html', 'Research'], ['news.html', 'News'], ['contact.html', 'Contact'],
+  ['programmes.html', 'Programmes'], ['research.html', 'Research'], ['people.html', 'People'], ['news.html', 'News'], ['contact.html', 'Contact'],
 ];
 function layout({ title, description, body, current, depth = 0, extraHead = '' }) {
   const up = '../'.repeat(depth);
@@ -316,6 +316,75 @@ function newsItemPage(n) {
   return layout({ title: n.title, description: n.summary, body, current: 'news.html', depth: 1 });
 }
 
+
+// ---------- people ----------
+// content/people/*.md: one person each. "status: draft" keeps a profile off the site until it is approved.
+const PEOPLE_GROUPS = ['Technical Advisory Council', 'Leadership', 'Faculty & Fellows', 'Visiting Experts'];
+function loadPeople() {
+  const dir = path.join(ROOT, 'content/people');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(f => f.endsWith('.md') && !f.startsWith('_')).map(f => {
+    const [meta, body] = parseFront(fs.readFileSync(path.join(dir, f), 'utf8'));
+    if (meta.status === 'draft') return null;
+    const expertise = Array.isArray(meta.expertise) ? meta.expertise : (meta.expertise ? [meta.expertise] : []);
+    return { ...meta, expertise, slug: meta.slug || f.replace(/\.md$/, ''), body, order: Number(meta.order || 99) };
+  }).filter(Boolean).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+}
+const initials = n => n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+function avatar(p, up = '', size = 96) {
+  return p.photo
+    ? `<img class="avatar" src="${up}${esc(p.photo)}" alt="${esc(p.name)}" width="${size}" height="${size}">`
+    : `<span class="avatar avatar-initials" style="width:${size}px;height:${size}px;font-size:${Math.round(size / 2.6)}px" aria-hidden="true">${esc(initials(p.name))}</span>`;
+}
+const fullName = p => `${p.honorific ? p.honorific + ' ' : ''}${p.name}`;
+function personCard(p, up = '') {
+  return `<article class="card person-card">
+  ${avatar(p, up)}
+  <p class="eyebrow">${esc(p.role || '')}</p>
+  <h3><a href="${up}people/${p.slug}.html">${esc(fullName(p))}</a></h3>
+  <p class="person-title">${esc([p.title, p.organisation].filter(Boolean).join(', '))}</p>
+  <p class="tags">${p.expertise.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</p>
+</article>`;
+}
+function peoplePage(people) {
+  const groups = PEOPLE_GROUPS.map(g => [g, people.filter(p => (p.group || PEOPLE_GROUPS[0]) === g)]).filter(([, l]) => l.length);
+  const body = `
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">People</p>
+    <h1>The experts behind the Centre</h1>
+    <p class="lede">Engineers and researchers with decades of experience across semiconductor design, packaging, test and manufacturing guide the Centre's research and programmes.</p>
+  </div>
+</section>
+${groups.map(([g, list], i) => `<section class="section${i % 2 ? ' alt' : ''}">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">${esc(g)}</p>${g === 'Technical Advisory Council' ? '<h2>Technical Advisory Council</h2><p class="lede">The Council guides the Centre\'s research roadmap, programmes and lab plans.</p>' : `<h2>${esc(g)}</h2>`}</div>
+    <div class="grid three">${list.map(p => personCard(p)).join('\n')}</div>
+  </div>
+</section>`).join('\n')}
+<section class="section${groups.length % 2 ? ' alt' : ''}">
+  <div class="wrap"><div class="callout"><strong>Work with us.</strong> Experts who would like to advise, teach or collaborate can write to <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</div></div>
+</section>`;
+  return layout({ title: 'People', description: 'The Technical Advisory Council and experts of the Centre for Advanced Chip Packaging & OSAT Research.', body, current: 'people.html' });
+}
+function personPage(p) {
+  const { html } = markdown(p.body);
+  const body = `
+<section class="article-hero"><div class="wrap narrow person-hero">
+  ${avatar(p, '../', 132)}
+  <div>
+    <p class="eyebrow"><a href="../people.html">${esc(p.group || PEOPLE_GROUPS[0])}</a> · ${esc(p.role || '')}</p>
+    <h1>${esc(fullName(p))}</h1>
+    <p class="lede">${esc([p.title, p.organisation].filter(Boolean).join(', '))}</p>
+    ${p.capacity ? `<p class="muted">${esc(p.capacity)}</p>` : ''}
+    <p class="tags">${p.expertise.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</p>
+    ${p.linkedin ? `<p><a class="btn small ghost" href="${esc(p.linkedin)}" target="_blank" rel="noopener">LinkedIn profile ↗</a></p>` : ''}
+  </div>
+</div></section>
+<div class="wrap narrow" style="padding:2.5rem 0 4rem"><article class="prose">${html}</article></div>`;
+  return layout({ title: fullName(p), description: `${fullName(p)}, ${p.role} of the ${p.group || PEOPLE_GROUPS[0]}.`, body, current: 'people.html', depth: 1 });
+}
+
 // ---------- build ----------
 function build() {
   rmrf(OUT);
@@ -325,6 +394,7 @@ function build() {
 
   const arts = loadArticles();
   const news = loadNews();
+  const people = loadPeople();
   const vars = {
     '{{name}}': esc(cfg.name), '{{shortName}}': esc(cfg.shortName), '{{place}}': esc(cfg.place),
     '{{tagline}}': esc(cfg.tagline), '{{email}}': esc(cfg.email), '{{editorEmail}}': esc(cfg.editorEmail),
@@ -347,16 +417,18 @@ function build() {
   write('contribute.html', `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Research | ${esc(cfg.shortName)}</title><meta http-equiv="refresh" content="0; url=research.html#contribute"><link rel="canonical" href="${cfg.baseUrl}/research.html#contribute"></head><body><p><a href="research.html#contribute">Continue to Research</a></p></body></html>`);
   for (const a of arts) write(`articles/${a.slug}.html`, articlePage(a, arts));
   write('news.html', newsPage(news));
+  write('people.html', peoplePage(people));
+  for (const p of people) write(`people/${p.slug}.html`, personPage(p));
   for (const n of news.filter(n => !n.url)) write(`news/${n.slug}.html`, newsItemPage(n));
 
   // RSS feed and sitemap
   const items = arts.map(a => `<item><title>${esc(a.title)}</title><link>${cfg.baseUrl}/articles/${a.slug}.html</link><guid>${cfg.baseUrl}/articles/${a.slug}.html</guid><pubDate>${new Date(a.date + 'T00:00:00Z').toUTCString()}</pubDate><author>${esc(cfg.editorEmail)} (${esc(a.author)})</author><description>${esc(a.summary)}</description></item>`).join('');
   write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${esc(cfg.shortName)} research articles</title><link>${cfg.baseUrl}</link><description>${esc(cfg.tagline)}</description>${items}</channel></rss>`);
-  const urls = ['', ...NAV.map(n => n[0]).filter(h => h !== 'index.html'), ...arts.map(a => `articles/${a.slug}.html`), ...news.filter(n => !n.url).map(n => `news/${n.slug}.html`)];
+  const urls = ['', ...NAV.map(n => n[0]).filter(h => h !== 'index.html'), ...arts.map(a => `articles/${a.slug}.html`), ...news.filter(n => !n.url).map(n => `news/${n.slug}.html`), ...people.map(p => `people/${p.slug}.html`)];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${cfg.baseUrl}/${u}</loc></url>`).join('')}</urlset>`);
   write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${cfg.baseUrl}/sitemap.xml\n`);
   write('404.html', layout({ title: 'Page not found', body: `<section class="page-hero"><div class="wrap"><h1>Page not found</h1><p class="lede">The page you were looking for has moved or does not exist.</p><p><a class="btn" href="/index.html">Go to the home page</a></p></div></section>` }));
-  console.log(`Built ${fs.readdirSync(pagesDir).length + 2} pages, ${arts.length} articles and ${news.length} news items into dist/`);
+  console.log(`Built ${fs.readdirSync(pagesDir).length + 3} pages, ${arts.length} articles, ${news.length} news items and ${people.length} profiles into dist/`);
 }
 
 function submissionForm() {
