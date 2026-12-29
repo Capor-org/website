@@ -54,4 +54,4 @@ Without access to this kind of testing close to home, a startup can wait months 
 
 India has a strong base of chip designers. As fabs and OSATs come up across the country, the industry needs engineers who understand assembly, test and reliability, and startups need affordable places to qualify their products. That is the gap this Centre is set up to fill.
 
-*Want to go deeper on a topic in this article? [Write for us](../contribute.html).*
+*Want to go deeper on a topic in this article? [Write for us](../research.html#contribute).*

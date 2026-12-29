@@ -120,7 +120,7 @@ function markdown(src) {
 // ---------- layout ----------
 const NAV = [
   ['index.html', 'Home'], ['about.html', 'About'], ['facilities.html', 'Lab & Services'],
-  ['programmes.html', 'Programmes'], ['research.html', 'Research'], ['news.html', 'News'], ['contribute.html', 'Contribute'], ['contact.html', 'Contact'],
+  ['programmes.html', 'Programmes'], ['research.html', 'Research'], ['news.html', 'News'], ['contact.html', 'Contact'],
 ];
 function layout({ title, description, body, current, depth = 0, extraHead = '' }) {
   const up = '../'.repeat(depth);
@@ -228,21 +228,21 @@ function articlePage(a, all) {
       <button class="btn small ghost" data-copy="#cite-text">Copy citation</button>
     </div>
     ${related.length ? `<h2>Related reading</h2><div class="grid two">${related.map(r => articleCard(r, '../')).join('')}</div>` : ''}
-    <div class="callout"><strong>Have research to share?</strong> Students, faculty and industry engineers can write for us. <a href="../contribute.html">See how to contribute →</a></div>
+    <div class="callout"><strong>Have research to share?</strong> Students, faculty and industry engineers can write for us. <a href="../research.html#contribute">See how to contribute →</a></div>
   </article>
 </div>`;
   return layout({ title: a.title, description: a.summary, body, current: 'research.html', depth: 1,
     extraHead: `<meta name="author" content="${esc(a.author)}"><meta name="citation_title" content="${esc(a.title)}"><meta name="citation_author" content="${esc(a.author)}"><meta name="citation_publication_date" content="${esc((a.date || '').replace(/-/g, '/'))}">` });
 }
 
-function researchPage(arts) {
+function researchPage(arts, contributeSection = '') {
   const tags = [...new Set(arts.flatMap(a => a.tags))].sort();
   return `
 <section class="page-hero">
   <div class="wrap">
     <p class="eyebrow">Research &amp; articles</p>
     <h1>Ideas from the lab, the line and the classroom</h1>
-    <p class="lede">Explainers, research notes and case studies on chip packaging, test and reliability, written by students, faculty and engineers.</p>
+    <p class="lede">Explainers, research notes and case studies on chip packaging, test and reliability, written by students, faculty and engineers. Have research to share? <a href="#contribute">Write for us</a>.</p>
   </div>
 </section>
 <section class="section">
@@ -258,9 +258,10 @@ function researchPage(arts) {
       ${arts.map(a => articleCard(a)).join('\n')}
     </div>
     <p class="empty muted" id="no-results" hidden>No articles match your search yet.</p>
-    <div class="callout"><strong>Write for us.</strong> We publish original work by students, researchers and industry engineers. <a href="contribute.html">Submission guidelines →</a></div>
+    <p style="margin-top:1.5rem"><a class="btn" href="#contribute">Write for us</a></p>
   </div>
-</section>`;
+</section>
+${contributeSection}`;
 }
 
 
@@ -339,7 +340,11 @@ function build() {
     for (const [k, v] of Object.entries(vars)) body = body.split(k).join(v);
     write(f, layout({ title: f === 'index.html' ? '' : meta.title, description: meta.description, body, current: f }));
   }
-  write('research.html', layout({ title: 'Research & Articles', description: 'Research articles on chip packaging, test and reliability.', body: researchPage(arts), current: 'research.html' }));
+  let contributeSection = fs.readFileSync(path.join(ROOT, 'content/partials/contribute.html'), 'utf8');
+  for (const [k, v] of Object.entries(vars)) contributeSection = contributeSection.split(k).join(v);
+  write('research.html', layout({ title: 'Research', description: 'Research articles on chip packaging, test and reliability, and how to write for the Centre.', body: researchPage(arts, contributeSection), current: 'research.html' }));
+  // The old Contribute page now lives on the Research page; keep its address working.
+  write('contribute.html', `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Research | ${esc(cfg.shortName)}</title><meta http-equiv="refresh" content="0; url=research.html#contribute"><link rel="canonical" href="${cfg.baseUrl}/research.html#contribute"></head><body><p><a href="research.html#contribute">Continue to Research</a></p></body></html>`);
   for (const a of arts) write(`articles/${a.slug}.html`, articlePage(a, arts));
   write('news.html', newsPage(news));
   for (const n of news.filter(n => !n.url)) write(`news/${n.slug}.html`, newsItemPage(n));

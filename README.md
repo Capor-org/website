@@ -7,9 +7,9 @@ A fast, simple website that you own and host yourself. It has no database and no
 | Folder or file | What it is |
 |---|---|
 | `site.config.json` | Site name, short name, domain, email addresses and the form setting. **Edit this first.** |
-| `content/pages/` | The text of each page (Home, About, Lab & Services, Programmes, Contribute, Contact). Plain HTML. |
+| `content/pages/` | The text of each page (Home, About, Lab & Services, Programmes, Contact); the Write for us section of the Research page is in `content/partials/contribute.html`. Plain HTML. |
 | `content/articles/` | Research articles, one Markdown file each. |
-| `static/contribute/article-template.md` | The template contributors download from the Contribute page. |
+| `static/contribute/article-template.md` | The template contributors download from the Research page (Write for us section). |
 | `assets/` | Styles (`css/style.css`), the small script (`js/main.js`), the logo and pictures (`img/`). |
 | `build.js` | Turns everything above into the finished website in `dist/`. |
 | `dist/` | The finished website. This is what you upload to your host. |
@@ -97,7 +97,7 @@ Set up `info@` and `editor@` addresses with an email provider such as Zoho Mail 
 
 ### The editorial process
 
-1. **Proposal.** A contributor sends a title and abstract through the Contribute page. It arrives in the `editorEmail` inbox (or your form service).
+1. **Proposal.** A contributor sends a title and abstract through the Research page (Write for us section). It arrives in the `editorEmail` inbox (or your form service).
 2. **Accept and assign.** An editor replies within two weeks and, if accepted, assigns a reviewer. Students can ask for a mentor.
 3. **Draft.** The author writes using the article template (Markdown) or sends a Word file.
 4. **Review.** At least one reviewer reads it; research notes and reviews get a technical peer review. Check for confidential data, permissions for figures, and references.
@@ -143,7 +143,7 @@ The three newest items appear on the home page under "In the news".
 
 ## 6. Receiving submissions
 
-The Contribute page has a proposal form. It works in two ways:
+The Research page (Write for us section) has a proposal form. It works in two ways:
 
 - **Without any set-up** (the default): pressing *Send proposal by email* opens the contributor's email app with the proposal filled in, addressed to `editorEmail`.
 - **With a form service** (recommended once you start promoting the site): create a free form at Formspree, Getform, Basin or a similar service, copy the address it gives you (for example `https://formspree.io/f/abcd1234`) into `formEndpoint` in `site.config.json`, and rebuild. Submissions then arrive by email and in the service's dashboard, and contributors do not need an email app.

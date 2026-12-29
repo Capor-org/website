@@ -46,4 +46,4 @@ Zero failures in the agreed sample gives a statistical confidence that the failu
 
 Reliability testing is only as useful as the analysis behind it. A failed part tells you about a weak point in the design, material or process, and fixing it early saves a recall later. That is why the Centre pairs its reliability chambers with a full failure-analysis lab.
 
-*Do you have qualification or failure-analysis results to share? [Write for us](../contribute.html).*
+*Do you have qualification or failure-analysis results to share? [Write for us](../research.html#contribute).*
