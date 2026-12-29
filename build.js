@@ -161,7 +161,7 @@ ${body}
   <div class="wrap footer-grid">
     <div>
       <p class="foot-brand"><img src="${up}assets/img/logo-mark.svg" alt="" width="32" height="32"> ${esc(cfg.name)}</p>
-      <p class="muted">A shared, open-access facility for chip packaging, test and reliability, set up under the Government of Odisha's O-Chip programme.</p>
+      <p class="muted">A shared, open-access facility for chip packaging, test and reliability, founded by the Government of Odisha and Sancode Semi under the O-Chip programme.</p>
     </div>
     <div>
       <h4>Explore</h4>
