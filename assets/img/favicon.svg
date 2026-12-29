@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Centre logo">
+  <rect width="64" height="64" rx="14" fill="#0b2545"/>
+  <g stroke="#7fd1d1" stroke-width="2.4" stroke-linecap="round">
+    <path d="M20 10v7M28 10v7M36 10v7M44 10v7M20 47v7M28 47v7M36 47v7M44 47v7M10 20h7M10 28h7M10 36h7M10 44h7M47 20h7M47 28h7M47 36h7M47 44h7"/>
+  </g>
+  <rect x="17" y="17" width="30" height="30" rx="5" fill="#13315c" stroke="#7fd1d1" stroke-width="2"/>
+  <rect x="25" y="25" width="14" height="14" rx="2.5" fill="#c99a2e"/>
+  <g stroke="#c99a2e" stroke-width="1.4" fill="none">
+    <path d="M25 28c-3-2-4-3-6-3M39 28c3-2 4-3 6-3M25 36c-3 2-4 3-6 3M39 36c3 2 4 3 6 3"/>
+  </g>
+</svg>

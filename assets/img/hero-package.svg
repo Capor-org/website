@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" role="img" aria-label="Illustration of a chip package: die, bond wires and substrate">
+  <defs>
+    <linearGradient id="sub" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1e4f7d"/><stop offset="1" stop-color="#143a61"/></linearGradient>
+    <linearGradient id="die" x1="0" x2="1"><stop offset="0" stop-color="#9aa9b8"/><stop offset="1" stop-color="#d7dee6"/></linearGradient>
+  </defs>
+  <!-- grid of test points -->
+  <g fill="#7fd1d1" opacity=".35">
+    <circle cx="40" cy="40" r="2"/><circle cx="80" cy="40" r="2"/><circle cx="120" cy="40" r="2"/><circle cx="300" cy="40" r="2"/><circle cx="340" cy="40" r="2"/><circle cx="380" cy="40" r="2"/>
+    <circle cx="40" cy="80" r="2"/><circle cx="380" cy="80" r="2"/><circle cx="40" cy="300" r="2"/><circle cx="380" cy="300" r="2"/>
+  </g>
+  <!-- substrate -->
+  <rect x="40" y="200" width="340" height="44" rx="8" fill="url(#sub)" stroke="#2c6aa0"/>
+  <g stroke="#3f84bf" stroke-width="1.2" opacity=".7"><path d="M60 214h300M60 230h300"/></g>
+  <!-- solder balls -->
+  <g fill="#c99a2e">
+    <circle cx="70" cy="256" r="10"/><circle cx="110" cy="256" r="10"/><circle cx="150" cy="256" r="10"/><circle cx="190" cy="256" r="10"/><circle cx="230" cy="256" r="10"/><circle cx="270" cy="256" r="10"/><circle cx="310" cy="256" r="10"/><circle cx="350" cy="256" r="10"/>
+  </g>
+  <!-- mould cap outline -->
+  <path d="M70 200V132a12 12 0 0 1 12-12h256a12 12 0 0 1 12 12v68" fill="rgba(127,209,209,.08)" stroke="#7fd1d1" stroke-dasharray="5 5"/>
+  <!-- die -->
+  <rect x="150" y="158" width="120" height="34" rx="4" fill="url(#die)"/>
+  <rect x="150" y="192" width="120" height="8" fill="#c99a2e" opacity=".8"/>
+  <!-- bond wires -->
+  <g fill="none" stroke="#e8c36a" stroke-width="2.2" stroke-linecap="round">
+    <path d="M158 160C140 120 110 140 96 200"/><path d="M172 160C160 110 125 128 118 200"/>
+    <path d="M262 160C280 120 310 140 324 200"/><path d="M248 160C260 110 295 128 302 200"/>
+  </g>
+  <!-- labels -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#c9d6e4">
+    <text x="210" y="150" text-anchor="middle">die</text>
+    <text x="355" y="112" text-anchor="end">mould compound</text>
+    <text x="210" y="300" text-anchor="middle">substrate and solder balls</text>
+  </g>
+</svg>
