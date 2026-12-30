@@ -7,6 +7,7 @@ title: Technical Director
 organisation: Sancode Semi
 expertise: [Flash and CMOS, MCM and packaging, Optical MEMS, Manufacturing]
 linkedin: https://www.linkedin.com/in/arun-malhotra-221634/
+photo: people/arun-malhotra.jpg
 order: 1
 ---
 Dr Arun Malhotra has more than 30 years of experience in senior management roles at Hewlett-Packard, Digital Equipment, Iomega, Aiwa, Nortel, SanDisk and Western Digital.
